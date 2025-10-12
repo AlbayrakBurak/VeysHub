@@ -2,9 +2,11 @@ package com.veyscode.veyshub.mapper;
 
 import com.veyscode.veyshub.dto.ProjectDto;
 import com.veyscode.veyshub.entity.Project;
+import org.springframework.stereotype.Component;
 
+@Component
 public class ProjectMapper {
-    public static ProjectDto toDto(Project project) {
+    public  ProjectDto toDto(Project project) {
         ProjectDto dto = new ProjectDto();
         dto.setId(project.getId());
         dto.setCompanyId(project.getCompany().getId());
@@ -24,7 +26,7 @@ public class ProjectMapper {
         dto.setCreatedAt(project.getCreatedAt());
         dto.setUpdatedAt(project.getUpdatedAt());
         return dto;
-    }  public static Project toEntity(ProjectDto dto) {
+    }  public  Project toEntity(ProjectDto dto) {
         Project project = new Project();
         project.setName(dto.getName());
         project.setDescription(dto.getDescription());

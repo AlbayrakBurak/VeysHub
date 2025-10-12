@@ -73,10 +73,8 @@ public class TaskController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<TaskDto> updateTask(@PathVariable Long id, @Valid @RequestBody TaskDto taskDto) {
-        Optional<TaskDto> updatedTask = taskService.updateTask(id, taskDto);
-        return updatedTask.map(ResponseEntity::ok)
-                         .orElse(ResponseEntity.notFound().build());
+    public TaskDto updateTask(@PathVariable Long id, @Valid @RequestBody TaskDto taskDto) {
+        return taskService.updateTask(id, taskDto);
     }
     
     @PutMapping("/{id}/move")

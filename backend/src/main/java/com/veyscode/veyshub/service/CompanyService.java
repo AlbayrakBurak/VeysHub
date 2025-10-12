@@ -14,50 +14,54 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class CompanyService {
-    
-    public CompanyService(CompanyRepository companyRepository) {
+
+    private final CompanyMapper companyMapper;
+
+    public CompanyService(CompanyRepository companyRepository, CompanyMapper companyMapper) {
         this.companyRepository = companyRepository;
+        this.companyMapper= companyMapper;
     }
 
     private final CompanyRepository companyRepository;
+
 
     @Transactional(readOnly = true)
     public List<CompanyDto> getAllCompanies() {
         return companyRepository.findAll()
                 .stream()
-                .map(CompanyMapper::toCompanyDto)
+                .map(companyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     @Transactional(readOnly = true)
     public List<CompanyDto> getCompaniesByStatus(Company.CompanyStatus status) {
         return companyRepository.findByStatus(status)
                 .stream()
-                .map(CompanyMapper::toCompanyDto)
+                .map(companyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     @Transactional(readOnly = true)
     public List<CompanyDto> getActiveCompanies() {
         return companyRepository.findActiveCompanies()
                 .stream()
-                .map(CompanyMapper::toCompanyDto)
+                .map(companyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     @Transactional(readOnly = true)
     public CompanyDto getCompanyById(Long id) {
-        return CompanyMapper.toCompanyDto(findCompany(id));
+        return companyMapper.toCompanyDto(findCompany(id));
     }
     @Transactional
     public CompanyDto createCompany(CompanyDto companyDto) {
-        Company company = CompanyMapper.convertToEntity(companyDto);
+        Company company = companyMapper.convertToEntity(companyDto);
         Company savedCompany = companyRepository.save(company);
-        return CompanyMapper.toCompanyDto(savedCompany);
+        return companyMapper.toCompanyDto(savedCompany);
     }
     @Transactional
     public CompanyDto updateCompany(Long id, CompanyDto companyDto) {
         Company company = companyRepository.findById(id).orElseThrow();
         company.updateFromDto(companyDto);
         companyRepository.save(company);
-        return CompanyMapper.toCompanyDto(company);
+        return companyMapper.toCompanyDto(company);
 
     }
     @Transactional
@@ -74,7 +78,7 @@ public class CompanyService {
         
         return companies.stream()
                 .distinct()
-                .map(CompanyMapper::toCompanyDto)
+                .map(companyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
 

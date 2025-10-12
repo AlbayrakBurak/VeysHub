@@ -3,9 +3,9 @@ package com.veyscode.veyshub.service;
 import com.veyscode.veyshub.dto.TaskDto;
 import com.veyscode.veyshub.entity.Project;
 import com.veyscode.veyshub.entity.Task;
-import com.veyscode.veyshub.repository.ProjectRepository;
+import com.veyscode.veyshub.exception.TaskNotFoundException;
+import com.veyscode.veyshub.mapper.TaskMapper;
 import com.veyscode.veyshub.repository.TaskRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,44 +18,49 @@ import java.util.stream.Collectors;
 @Transactional
 public class TaskService {
     
-    @Autowired
-    private TaskRepository taskRepository;
-    
-    @Autowired
-    private ProjectRepository projectRepository;
+    public TaskService(TaskRepository taskRepository, ProjectService projectService, TaskMapper taskMapper) {
+        this.taskRepository = taskRepository;
+        this.projectService = projectService;
+        this.taskMapper = taskMapper;
+
+    }
+    private final TaskRepository taskRepository;
+    private final TaskMapper taskMapper;
+
+    private final ProjectService projectService;
     
     public List<TaskDto> getAllTasks() {
         return taskRepository.findAll()
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
     public List<TaskDto> getTasksByProject(Long projectId) {
         return taskRepository.findByProjectId(projectId)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
     public List<TaskDto> getTasksByStatus(Task.TaskStatus status) {
         return taskRepository.findByStatus(status)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
     public List<TaskDto> getTasksByProjectAndStatus(Long projectId, Task.TaskStatus status) {
         return taskRepository.findByProjectIdAndStatus(projectId, status)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
     public List<TaskDto> getKanbanTasksByStatus(Task.TaskStatus status) {
         return taskRepository.findByStatusOrderByPosition(status)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
@@ -65,7 +70,7 @@ public class TaskService {
         
         return taskRepository.findTasksDueBetween(startDate, endDate)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .sorted((t1, t2) -> {
                     if (t1.getDueDate() == null && t2.getDueDate() == null) return 0;
                     if (t1.getDueDate() == null) return 1;
@@ -79,20 +84,19 @@ public class TaskService {
     public List<TaskDto> getOverdueTasks() {
         return taskRepository.findOverdueTasks(LocalDate.now())
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
     public Optional<TaskDto> getTaskById(Long id) {
         return taskRepository.findById(id)
-                .map(this::convertToDto);
+                .map(taskMapper::convertToDto);
     }
     
     public TaskDto createTask(TaskDto taskDto) {
-        Project project = projectRepository.findById(taskDto.getProjectId())
-                .orElseThrow(() -> new RuntimeException("Project not found with id: " + taskDto.getProjectId()));
+        Project project = projectService.findProject(taskDto.getProjectId());
         
-        Task task = convertToEntity(taskDto);
+        Task task = taskMapper.convertToEntity(taskDto);
         task.setProject(project);
         
         // Set position for Kanban board
@@ -101,34 +105,24 @@ public class TaskService {
         }
         
         Task savedTask = taskRepository.save(task);
-        return convertToDto(savedTask);
+        return taskMapper.convertToDto(savedTask);
     }
     
-    public Optional<TaskDto> updateTask(Long id, TaskDto taskDto) {
-        return taskRepository.findById(id)
-                .map(existingTask -> {
-                    existingTask.setTitle(taskDto.getTitle());
-                    existingTask.setDescription(taskDto.getDescription());
-                    existingTask.setStatus(taskDto.getStatus());
-                    existingTask.setPriority(taskDto.getPriority());
-                    existingTask.setTotalCost(taskDto.getTotalCost());
-                    existingTask.setQuotedPrice(taskDto.getQuotedPrice());
-                    existingTask.setPaymentMade(taskDto.getPaymentMade());
-                    existingTask.setAssignee(taskDto.getAssignee());
-                    existingTask.setStartDate(taskDto.getStartDate());
-                    existingTask.setDueDate(taskDto.getDueDate());
-                    existingTask.setPosition(taskDto.getPosition());
-                    
+    public TaskDto updateTask(Long id, TaskDto taskDto) {
+        Task task = findTask(id);
+
+        Project project;
                     // Update project if changed
-                    if (!existingTask.getProject().getId().equals(taskDto.getProjectId())) {
-                        Project project = projectRepository.findById(taskDto.getProjectId())
-                                .orElseThrow(() -> new RuntimeException("Project not found with id: " + taskDto.getProjectId()));
-                        existingTask.setProject(project);
-                    }
-                    
-                    Task updatedTask = taskRepository.save(existingTask);
-                    return convertToDto(updatedTask);
-                });
+        if (!task.getProject().getId().equals(taskDto.getProjectId())) {
+            project = projectService.findProject(taskDto.getProjectId());
+        }
+        else {
+            project = task.getProject();
+        }
+                     task.updateFromDto(taskDto,project);
+        Task updatedTask =taskRepository.save(task);
+        return taskMapper.convertToDto(updatedTask);
+
     }
     
     public boolean deleteTask(Long id) {
@@ -147,7 +141,7 @@ public class TaskService {
         task.setPosition(getNextPositionForStatus(newStatus));
         
         Task updatedTask = taskRepository.save(task);
-        return convertToDto(updatedTask);
+        return taskMapper.convertToDto(updatedTask);
     }
     
     public void reorderTasks(List<Long> taskIds, Task.TaskStatus status) {
@@ -165,7 +159,7 @@ public class TaskService {
     public List<TaskDto> searchTasks(String searchTerm) {
         return taskRepository.findByTitleContainingIgnoreCase(searchTerm)
                 .stream()
-                .map(this::convertToDto)
+                .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
     
@@ -181,43 +175,11 @@ public class TaskService {
         List<Task> tasks = taskRepository.findByStatusOrderByPosition(status);
         return tasks.isEmpty() ? 1 : tasks.size() + 1;
     }
+
+
     
     // Helper methods
-    private TaskDto convertToDto(Task task) {
-        TaskDto dto = new TaskDto();
-        dto.setId(task.getId());
-        dto.setProjectId(task.getProject().getId());
-        dto.setProjectName(task.getProject().getName());
-        dto.setCompanyId(task.getProject().getCompany().getId());
-        dto.setTitle(task.getTitle());
-        dto.setDescription(task.getDescription());
-        dto.setStatus(task.getStatus());
-        dto.setPriority(task.getPriority());
-        dto.setTotalCost(task.getTotalCost());
-        dto.setQuotedPrice(task.getQuotedPrice());
-        dto.setPaymentMade(task.getPaymentMade());
-        dto.setAssignee(task.getAssignee());
-        dto.setStartDate(task.getStartDate());
-        dto.setDueDate(task.getDueDate());
-        dto.setPosition(task.getPosition());
-        dto.setCreatedAt(task.getCreatedAt());
-        dto.setUpdatedAt(task.getUpdatedAt());
-        return dto;
-    }
-    
-    private Task convertToEntity(TaskDto dto) {
-        Task task = new Task();
-        task.setTitle(dto.getTitle());
-        task.setDescription(dto.getDescription());
-        task.setStatus(dto.getStatus() != null ? dto.getStatus() : Task.TaskStatus.TODO);
-        task.setPriority(dto.getPriority() != null ? dto.getPriority() : Task.TaskPriority.MEDIUM);
-        task.setTotalCost(dto.getTotalCost());
-        task.setQuotedPrice(dto.getQuotedPrice());
-        task.setPaymentMade(dto.getPaymentMade());
-        task.setAssignee(dto.getAssignee());
-        task.setStartDate(dto.getStartDate());
-        task.setDueDate(dto.getDueDate());
-        task.setPosition(dto.getPosition());
-        return task;
-    }
+     public Task findTask(Long id) {
+        return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + id));
+  }
 }

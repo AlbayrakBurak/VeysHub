@@ -1,5 +1,6 @@
 package com.veyscode.veyshub.entity;
 
+import com.veyscode.veyshub.dto.TaskDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -62,7 +63,26 @@ public class Task {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-    
+
+
+
+    public void updateFromDto(TaskDto taskDto, Project project) {
+        this.setTitle(taskDto.getTitle());
+        this.setDescription(taskDto.getDescription());
+        this.setStatus(taskDto.getStatus());
+        this.setPriority(taskDto.getPriority());
+        this.setTotalCost(taskDto.getTotalCost());
+        this.setQuotedPrice(taskDto.getQuotedPrice());
+        this.setPaymentMade(taskDto.getPaymentMade());
+        this.setAssignee(taskDto.getAssignee());
+        this.setStartDate(taskDto.getStartDate());
+        this.setDueDate(taskDto.getDueDate());
+        this.setPosition(taskDto.getPosition());
+
+        if (project != null && !this.getProject().getId().equals(project.getId())) {
+            this.setProject(project);
+        }
+    }
     // Constructors
     public Task() {}
     

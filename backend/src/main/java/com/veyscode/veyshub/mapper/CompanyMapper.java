@@ -2,10 +2,12 @@ package com.veyscode.veyshub.mapper;
 
 import com.veyscode.veyshub.dto.CompanyDto;
 import com.veyscode.veyshub.entity.Company;
+import org.springframework.stereotype.Component;
 
+@Component
 public class CompanyMapper {
 
-    public static CompanyDto toCompanyDto(Company company) {
+    public  CompanyDto toCompanyDto(Company company) {
         CompanyDto dto = new CompanyDto();
         dto.setId(company.getId());
         dto.setName(company.getName());
@@ -22,7 +24,7 @@ public class CompanyMapper {
         return dto;
     }
 
-    public static Company convertToEntity(CompanyDto dto) {
+    public  Company convertToEntity(CompanyDto dto) {
         Company company = new Company();
         company.setName(dto.getName());
         company.setContactPerson(dto.getContactPerson());
