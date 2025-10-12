@@ -88,7 +88,7 @@ public class CompanyService {
     }
     
     //helper methods
-    private Company findCompany(Long id) {
+    public Company findCompany(Long id) {
         return companyRepository.findById(id)
                 .orElseThrow( ()->new CompanyNotFoundException("Company not found with id " +id));
     }

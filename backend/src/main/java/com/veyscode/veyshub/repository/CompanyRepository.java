@@ -30,7 +30,5 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
     @Query("SELECT c FROM Company c WHERE c.status = 'ACTIVE' ORDER BY c.name ASC")
     List<Company> findActiveCompanies();
     
-    // Find companies with projects
-    @Query("SELECT DISTINCT c FROM Company c JOIN c.projects p")
-    List<Company> findCompaniesWithProjects();
+
 }

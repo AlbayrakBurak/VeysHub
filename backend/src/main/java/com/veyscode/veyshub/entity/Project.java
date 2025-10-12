@@ -1,5 +1,6 @@
 package com.veyscode.veyshub.entity;
 
+import com.veyscode.veyshub.dto.ProjectDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -79,7 +80,29 @@ public class Project {
         this.company = company;
         this.status = status;
     }
-    
+
+
+        public void updateFromDto(ProjectDto projectDto, Company company) {
+            this.name = projectDto.getName();
+            this.description = projectDto.getDescription();
+            this.startDate = projectDto.getStartDate();
+            this.endDate = projectDto.getEndDate();
+            this.totalCost = projectDto.getTotalCost();
+            this.quotedPrice = projectDto.getQuotedPrice();
+            this.paymentMade = projectDto.getPaymentMade();
+            this.agreedPrice = projectDto.getAgreedPrice();
+            this.proposalDocument = projectDto.getProposalDocument();
+            this.status = projectDto.getStatus();
+            this.priority = projectDto.getPriority();
+            this.progressPercentage = projectDto.getProgressPercentage();
+
+            if (company != null) {
+                this.company = company;
+            }
+        }
+
+
+
     // Getters and Setters
     public Long getId() {
         return id;
