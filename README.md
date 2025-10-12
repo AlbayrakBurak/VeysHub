@@ -99,7 +99,7 @@ VeysHub/
 
 - Tüm finansal hesaplamalar Türk Lirası (₺) cinsinden
 - Proje teklif dosyaları PDF formatında saklanır
-- Kanban panosu şirket bazlı çalışır
+- Kanban panosu şirket bazlı, iç kısımdaki layout Şirket > Proje bazı çalışır
 - Dashboard verileri gerçek zamanlı güncellenir
 
 ---
