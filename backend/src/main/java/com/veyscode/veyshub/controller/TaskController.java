@@ -4,116 +4,98 @@ import com.veyscode.veyshub.dto.TaskDto;
 import com.veyscode.veyshub.entity.Task;
 import com.veyscode.veyshub.service.TaskService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/tasks")
 @CrossOrigin(origins = "*")
 public class TaskController {
-    
-    @Autowired
-    private TaskService taskService;
-    
+
+    public TaskController(TaskService taskService) {
+        this.taskService = taskService;
+    }
+    private final TaskService taskService;
+
     @GetMapping
-    public ResponseEntity<List<TaskDto>> getAllTasks() {
-        List<TaskDto> tasks = taskService.getAllTasks();
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getAllTasks() {
+       return taskService.getAllTasks();
     }
-    
+
     @GetMapping("/project/{projectId}")
-    public ResponseEntity<List<TaskDto>> getTasksByProject(@PathVariable Long projectId) {
-        List<TaskDto> tasks = taskService.getTasksByProject(projectId);
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getTasksByProject(@PathVariable Long projectId) {
+      return taskService.getTasksByProject(projectId);
     }
-    
+
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<TaskDto>> getTasksByStatus(@PathVariable Task.TaskStatus status) {
-        List<TaskDto> tasks = taskService.getKanbanTasksByStatus(status);
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getTasksByStatus(@PathVariable Task.TaskStatus status) {
+      return taskService.getKanbanTasksByStatus(status);
+
     }
-    
+
     @GetMapping("/project/{projectId}/status/{status}")
-    public ResponseEntity<List<TaskDto>> getTasksByProjectAndStatus(@PathVariable Long projectId, @PathVariable Task.TaskStatus status) {
-        List<TaskDto> tasks = taskService.getTasksByProjectAndStatus(projectId, status);
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getTasksByProjectAndStatus(@PathVariable Long projectId, @PathVariable Task.TaskStatus status) {
+        return taskService.getTasksByProjectAndStatus(projectId, status);
+
     }
-    
+
     @GetMapping("/deadlines")
-    public ResponseEntity<List<TaskDto>> getUpcomingDeadlines(@RequestParam(defaultValue = "7") int days) {
-        List<TaskDto> tasks = taskService.getUpcomingDeadlines(days);
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getUpcomingDeadlines(@RequestParam(defaultValue = "7") int days) {
+        return taskService.getUpcomingDeadlines(days);
     }
-    
+
     @GetMapping("/overdue")
-    public ResponseEntity<List<TaskDto>> getOverdueTasks() {
-        List<TaskDto> tasks = taskService.getOverdueTasks();
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> getOverdueTasks() {
+      return taskService.getOverdueTasks();
+
     }
-    
+
     @GetMapping("/{id}")
-    public ResponseEntity<TaskDto> getTaskById(@PathVariable Long id) {
-        Optional<TaskDto> task = taskService.getTaskById(id);
-        return task.map(ResponseEntity::ok)
-                  .orElse(ResponseEntity.notFound().build());
+    public TaskDto getTaskById(@PathVariable Long id) {
+       return  taskService.getTaskById(id);
     }
-    
+    @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public ResponseEntity<TaskDto> createTask(@Valid @RequestBody TaskDto taskDto) {
-        try {
-            TaskDto createdTask = taskService.createTask(taskDto);
-            return ResponseEntity.status(201).body(createdTask);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public TaskDto createTask(@Valid @RequestBody TaskDto taskDto) {
+       return  taskService.createTask(taskDto);
     }
-    
+
     @PutMapping("/{id}")
     public TaskDto updateTask(@PathVariable Long id, @Valid @RequestBody TaskDto taskDto) {
         return taskService.updateTask(id, taskDto);
     }
-    
+
     @PutMapping("/{id}/move")
-    public ResponseEntity<TaskDto> moveTaskToStatus(@PathVariable Long id, @RequestParam Task.TaskStatus status) {
-        try {
-            TaskDto movedTask = taskService.moveTaskToStatus(id, status);
-            return ResponseEntity.ok(movedTask);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public TaskDto moveTaskToStatus(@PathVariable Long id, @RequestParam Task.TaskStatus status) {
+        return taskService.moveTaskToStatus(id, status);
     }
-    
+
+    @ResponseStatus(HttpStatus.OK)
     @PutMapping("/reorder")
-    public ResponseEntity<Void> reorderTasks(@RequestParam Task.TaskStatus status, @RequestBody List<Long> taskIds) {
+    public void reorderTasks(@RequestParam Task.TaskStatus status, @RequestBody List<Long> taskIds) {
         taskService.reorderTasks(taskIds, status);
-        return ResponseEntity.ok().build();
+
     }
-    
+    @ResponseStatus(HttpStatus.OK)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        boolean deleted = taskService.deleteTask(id);
-        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    public void deleteTask(@PathVariable Long id) {
+        taskService.deleteTask(id);
     }
-    
+
     @GetMapping("/search")
-    public ResponseEntity<List<TaskDto>> searchTasks(@RequestParam String q) {
-        List<TaskDto> tasks = taskService.searchTasks(q);
-        return ResponseEntity.ok(tasks);
+    public List<TaskDto> searchTasks(@RequestParam String q) {
+       return taskService.searchTasks(q);
     }
-    
+
     @GetMapping("/stats/count")
-    public ResponseEntity<Long> getTaskCount() {
-        long count = taskService.getTotalTaskCount();
-        return ResponseEntity.ok(count);
+    public Long getTaskCount() {
+       return taskService.getTotalTaskCount();
     }
-    
+
     @GetMapping("/stats/count/{status}")
-    public ResponseEntity<Long> getTaskCountByStatus(@PathVariable Task.TaskStatus status) {
-        long count = taskService.getTaskCountByStatus(status);
-        return ResponseEntity.ok(count);
+    public Long getTaskCountByStatus(@PathVariable Task.TaskStatus status) {
+        return taskService.getTaskCountByStatus(status);
     }
 }

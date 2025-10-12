@@ -28,42 +28,42 @@ public class TaskService {
     private final TaskMapper taskMapper;
 
     private final ProjectService projectService;
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getAllTasks() {
         return taskRepository.findAll()
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getTasksByProject(Long projectId) {
         return taskRepository.findByProjectId(projectId)
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getTasksByStatus(Task.TaskStatus status) {
         return taskRepository.findByStatus(status)
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getTasksByProjectAndStatus(Long projectId, Task.TaskStatus status) {
         return taskRepository.findByProjectIdAndStatus(projectId, status)
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getKanbanTasksByStatus(Task.TaskStatus status) {
         return taskRepository.findByStatusOrderByPosition(status)
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getUpcomingDeadlines(int days) {
         LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(days);
@@ -80,19 +80,18 @@ public class TaskService {
                 .limit(3)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> getOverdueTasks() {
         return taskRepository.findOverdueTasks(LocalDate.now())
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
-    public Optional<TaskDto> getTaskById(Long id) {
-        return taskRepository.findById(id)
-                .map(taskMapper::convertToDto);
+    @Transactional(readOnly = true)
+    public TaskDto getTaskById(Long id) {
+        return taskMapper.convertToDto(findTask(id));
     }
-    
+    @Transactional
     public TaskDto createTask(TaskDto taskDto) {
         Project project = projectService.findProject(taskDto.getProjectId());
         
@@ -107,7 +106,7 @@ public class TaskService {
         Task savedTask = taskRepository.save(task);
         return taskMapper.convertToDto(savedTask);
     }
-    
+    @Transactional
     public TaskDto updateTask(Long id, TaskDto taskDto) {
         Task task = findTask(id);
 
@@ -124,15 +123,12 @@ public class TaskService {
         return taskMapper.convertToDto(updatedTask);
 
     }
-    
-    public boolean deleteTask(Long id) {
-        if (taskRepository.existsById(id)) {
-            taskRepository.deleteById(id);
-            return true;
-        }
-        return false;
+    @Transactional
+    public void deleteTask(Long id) {
+     Task task =   findTask(id);
+     taskRepository.delete(task);
     }
-    
+    @Transactional
     public TaskDto moveTaskToStatus(Long taskId, Task.TaskStatus newStatus) {
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + taskId));
@@ -143,7 +139,7 @@ public class TaskService {
         Task updatedTask = taskRepository.save(task);
         return taskMapper.convertToDto(updatedTask);
     }
-    
+    @Transactional
     public void reorderTasks(List<Long> taskIds, Task.TaskStatus status) {
         for (int i = 0; i < taskIds.size(); i++) {
             Optional<Task> taskOpt = taskRepository.findById(taskIds.get(i));
@@ -155,18 +151,18 @@ public class TaskService {
             }
         }
     }
-    
+    @Transactional(readOnly = true)
     public List<TaskDto> searchTasks(String searchTerm) {
         return taskRepository.findByTitleContainingIgnoreCase(searchTerm)
                 .stream()
                 .map(taskMapper::convertToDto)
                 .collect(Collectors.toList());
     }
-    
+    @Transactional(readOnly = true)
     public long getTaskCountByStatus(Task.TaskStatus status) {
         return taskRepository.countByStatus(status);
     }
-    
+    @Transactional(readOnly = true)
     public long getTotalTaskCount() {
         return taskRepository.count();
     }
