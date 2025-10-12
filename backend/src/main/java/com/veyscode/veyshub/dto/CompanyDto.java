@@ -8,7 +8,11 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 public class CompanyDto {
-    
+
+
+
+
+
     private Long id;
     
     @NotBlank(message = "Company name is required")

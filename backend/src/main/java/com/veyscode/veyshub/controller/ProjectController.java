@@ -4,7 +4,6 @@ import com.veyscode.veyshub.dto.ProjectDto;
 import com.veyscode.veyshub.entity.Project;
 import com.veyscode.veyshub.service.ProjectService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,37 +16,34 @@ import java.util.Optional;
 @CrossOrigin(origins = "*")
 public class ProjectController {
     
-    @Autowired
-    private ProjectService projectService;
+    public ProjectController(ProjectService projectService) {
+        this.projectService = projectService;
+    }
+    private final ProjectService projectService;
     
     @GetMapping
-    public ResponseEntity<List<ProjectDto>> getAllProjects() {
-        List<ProjectDto> projects = projectService.getAllProjects();
-        return ResponseEntity.ok(projects);
+    public List<ProjectDto> getAllProjects() {
+        return projectService.getAllProjects();
     }
     
     @GetMapping("/company/{companyId}")
-    public ResponseEntity<List<ProjectDto>> getProjectsByCompany(@PathVariable Long companyId) {
-        List<ProjectDto> projects = projectService.getProjectsByCompany(companyId);
-        return ResponseEntity.ok(projects);
+    public List<ProjectDto> getProjectsByCompany(@PathVariable Long companyId) {
+        return projectService.getProjectsByCompany(companyId);
     }
     
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<ProjectDto>> getProjectsByStatus(@PathVariable Project.ProjectStatus status) {
-        List<ProjectDto> projects = projectService.getProjectsByStatus(status);
-        return ResponseEntity.ok(projects);
+    public List<ProjectDto> getProjectsByStatus(@PathVariable Project.ProjectStatus status) {
+        return projectService.getProjectsByStatus(status);
     }
     
     @GetMapping("/active")
-    public ResponseEntity<List<ProjectDto>> getActiveProjects() {
-        List<ProjectDto> projects = projectService.getActiveProjects();
-        return ResponseEntity.ok(projects);
+    public List<ProjectDto> getActiveProjects() {
+        return projectService.getActiveProjects();
     }
     
     @GetMapping("/overdue")
-    public ResponseEntity<List<ProjectDto>> getOverdueProjects() {
-        List<ProjectDto> projects = projectService.getOverdueProjects();
-        return ResponseEntity.ok(projects);
+    public List<ProjectDto> getOverdueProjects() {
+        return projectService.getOverdueProjects();
     }
     
     @GetMapping("/{id}")

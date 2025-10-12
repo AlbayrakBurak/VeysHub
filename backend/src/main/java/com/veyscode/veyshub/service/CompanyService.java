@@ -2,13 +2,14 @@ package com.veyscode.veyshub.service;
 
 import com.veyscode.veyshub.dto.CompanyDto;
 import com.veyscode.veyshub.entity.Company;
+import com.veyscode.veyshub.exception.CompanyNotFoundException;
+import com.veyscode.veyshub.mapper.CompanyMapper;
 import com.veyscode.veyshub.repository.CompanyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,59 +22,46 @@ public class CompanyService {
     public List<CompanyDto> getAllCompanies() {
         return companyRepository.findAll()
                 .stream()
-                .map(this::convertToDto)
+                .map(CompanyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     
     public List<CompanyDto> getCompaniesByStatus(Company.CompanyStatus status) {
         return companyRepository.findByStatus(status)
                 .stream()
-                .map(this::convertToDto)
+                .map(CompanyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     
     public List<CompanyDto> getActiveCompanies() {
         return companyRepository.findActiveCompanies()
                 .stream()
-                .map(this::convertToDto)
+                .map(CompanyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     
-    public Optional<CompanyDto> getCompanyById(Long id) {
-        return companyRepository.findById(id)
-                .map(this::convertToDto);
+    public CompanyDto getCompanyById(Long id) {
+        return CompanyMapper.toCompanyDto(findCompany(id));
     }
     
     public CompanyDto createCompany(CompanyDto companyDto) {
         Company company = convertToEntity(companyDto);
         Company savedCompany = companyRepository.save(company);
-        return convertToDto(savedCompany);
+        return CompanyMapper.toCompanyDto(savedCompany);
     }
     
-    public Optional<CompanyDto> updateCompany(Long id, CompanyDto companyDto) {
-        return companyRepository.findById(id)
-                .map(existingCompany -> {
-                    existingCompany.setName(companyDto.getName());
-                    existingCompany.setContactPerson(companyDto.getContactPerson());
-                    existingCompany.setEmail(companyDto.getEmail());
-                    existingCompany.setPhone(companyDto.getPhone());
-                    existingCompany.setAddress(companyDto.getAddress());
-                    existingCompany.setWebsite(companyDto.getWebsite());
-                    existingCompany.setTaxNumber(companyDto.getTaxNumber());
-                    existingCompany.setNotes(companyDto.getNotes());
-                    existingCompany.setStatus(companyDto.getStatus());
-                    
-                    Company updatedCompany = companyRepository.save(existingCompany);
-                    return convertToDto(updatedCompany);
-                });
+    public CompanyDto updateCompany(Long id, CompanyDto companyDto) {
+        Company company = companyRepository.findById(id).orElseThrow();
+        company.updateFromDto(companyDto);
+        companyRepository.save(company);
+        return CompanyMapper.toCompanyDto(company);
+
     }
     
-    public boolean deleteCompany(Long id) {
-        if (companyRepository.existsById(id)) {
-            companyRepository.deleteById(id);
-            return true;
-        }
-        return false;
+    public void deleteCompany(Long id) {
+        Company company = findCompany(id);
+            companyRepository.delete(company);
+
     }
     
     public List<CompanyDto> searchCompanies(String searchTerm) {
@@ -83,7 +71,7 @@ public class CompanyService {
         
         return companies.stream()
                 .distinct()
-                .map(this::convertToDto)
+                .map(CompanyMapper::toCompanyDto)
                 .collect(Collectors.toList());
     }
     
@@ -95,23 +83,12 @@ public class CompanyService {
         return companyRepository.count();
     }
     
-    // Helper methods
-    private CompanyDto convertToDto(Company company) {
-        CompanyDto dto = new CompanyDto();
-        dto.setId(company.getId());
-        dto.setName(company.getName());
-        dto.setContactPerson(company.getContactPerson());
-        dto.setEmail(company.getEmail());
-        dto.setPhone(company.getPhone());
-        dto.setAddress(company.getAddress());
-        dto.setWebsite(company.getWebsite());
-        dto.setTaxNumber(company.getTaxNumber());
-        dto.setNotes(company.getNotes());
-        dto.setStatus(company.getStatus());
-        dto.setCreatedAt(company.getCreatedAt());
-        dto.setUpdatedAt(company.getUpdatedAt());
-        return dto;
+    //helper methods
+    public Company findCompany(Long id) {
+        return companyRepository.findById(id)
+                .orElseThrow( ()->new CompanyNotFoundException("Company not found with id " +id));
     }
+
     
     private Company convertToEntity(CompanyDto dto) {
         Company company = new Company();

@@ -1,5 +1,6 @@
 package com.veyscode.veyshub.entity;
 
+import com.veyscode.veyshub.dto.CompanyDto;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -64,7 +65,22 @@ public class Company {
         this.email = email;
         this.phone = phone;
     }
-    
+    //METHODS
+    public void updateFromDto(CompanyDto dto) {
+        if (dto.getName() != null) this.setName(dto.getName());
+        if (dto.getContactPerson() != null) this.setContactPerson(dto.getContactPerson());
+        if (dto.getEmail() != null) this.setEmail(dto.getEmail());
+        if (dto.getPhone() != null) this.setPhone(dto.getPhone());
+        if (dto.getAddress() != null) this.setAddress(dto.getAddress());
+        if (dto.getWebsite() != null) this.setWebsite(dto.getWebsite());
+        if (dto.getTaxNumber() != null) this.setTaxNumber(dto.getTaxNumber());
+        if (dto.getNotes() != null) this.setNotes(dto.getNotes());
+        if (dto.getStatus() != null) this.setStatus(dto.getStatus());
+        this.setUpdatedAt(LocalDateTime.now());
+    }
+
+
+
     // Getters and Setters
     public Long getId() {
         return id;
