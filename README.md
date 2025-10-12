@@ -1,20 +1,7 @@
 # VeysHub - Freelancer Management Panel
 
 Modern ve kullanışlı bir freelancer yönetim paneli. Şirketler, projeler, görevler ve Kanban panosu ile tam entegre çalışma ortamı.
-
-## 📸 Screenshots
-
-### Dashboard
-![Dashboard](images/Dashboard.png)
-
-### Kanban Board
-![Kanban](images/Kanban.png)
-
-### Project Management
-![Projects](images/Projects.png)
-
-### Company Management
-![Companies](images/Companies.png)
+Ekran görüntüleri yazının sonundadır.
 
 ## 🚀 Özellikler
 
@@ -101,6 +88,23 @@ VeysHub/
 - Proje teklif dosyaları PDF formatında saklanır
 - Kanban panosu şirket bazlı, iç kısımdaki layout Şirket > Proje bazı çalışır
 - Dashboard verileri gerçek zamanlı güncellenir
+
+---
+
+
+## 📸 Screenshots
+
+### Dashboard
+![Dashboard](images/Dashboard.png)
+
+### Kanban Board
+![Kanban](images/Kanban.png)
+
+### Project Management
+![Projects](images/Projects.png)
+
+### Company Management
+![Companies](images/Companies.png)
 
 ---
 
