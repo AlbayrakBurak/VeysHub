@@ -22,5 +22,18 @@ public class CompanyMapper {
         return dto;
     }
 
+    public static Company convertToEntity(CompanyDto dto) {
+        Company company = new Company();
+        company.setName(dto.getName());
+        company.setContactPerson(dto.getContactPerson());
+        company.setEmail(dto.getEmail());
+        company.setPhone(dto.getPhone());
+        company.setAddress(dto.getAddress());
+        company.setWebsite(dto.getWebsite());
+        company.setTaxNumber(dto.getTaxNumber());
+        company.setNotes(dto.getNotes());
+        company.setStatus(dto.getStatus() != null ? dto.getStatus() : Company.CompanyStatus.ACTIVE);
+        return company;
+    }
 
 }
