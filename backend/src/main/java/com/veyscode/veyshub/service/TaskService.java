@@ -66,6 +66,13 @@ public class TaskService {
         return taskRepository.findTasksDueBetween(startDate, endDate)
                 .stream()
                 .map(this::convertToDto)
+                .sorted((t1, t2) -> {
+                    if (t1.getDueDate() == null && t2.getDueDate() == null) return 0;
+                    if (t1.getDueDate() == null) return 1;
+                    if (t2.getDueDate() == null) return -1;
+                    return t1.getDueDate().compareTo(t2.getDueDate());
+                })
+                .limit(3)
                 .collect(Collectors.toList());
     }
     

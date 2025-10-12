@@ -114,10 +114,11 @@ public class DashboardService {
         
         // Note: Monthly net profit calculation is handled above, overall net profit is calculated from project fields
         
-        // Recent projects (last 5)
+        // Recent projects (last 3, ordered by creation date DESC)
         List<ProjectDto> recentProjects = projectService.getAllProjects()
                 .stream()
-                .limit(5)
+                .sorted((p1, p2) -> p2.getCreatedAt().compareTo(p1.getCreatedAt()))
+                .limit(3)
                 .collect(Collectors.toList());
         stats.setRecentProjects(recentProjects);
         
