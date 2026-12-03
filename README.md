@@ -1,7 +1,8 @@
-# VeysHub - Freelancer Management Panel
+# VeysHub — Freelancer & Project Management
 
-Modern ve kullanışlı bir freelancer yönetim paneli. Şirketler, projeler, görevler ve Kanban panosu ile tam entegre çalışma ortamı.
-Ekran görüntüleri yazının sonundadır.
+Freelancer ve küçük işletmelerin müşteri şirketlerini, projelerini, görevlerini ve finansal özetlerini tek panelde takip etmesi için geliştirdiğim full-stack proje.
+
+Java/Spring Boot REST API ile React/TypeScript arayüzü ayrı katmanlarda çalışır. Bu depo kişisel portföy projesidir; kurumsal üretim kullanımı veya herkese açık canlı servis iddiası içermez. Ekran görüntüleri aşağıdadır.
 
 ## 🚀 Özellikler
 
@@ -20,21 +21,23 @@ Ekran görüntüleri yazının sonundadır.
 - **Maven** dependency management
 
 ### Frontend
-- **React 18** + **TypeScript**
+- **React 19** + **TypeScript**
 - **Redux Toolkit** state management
 - **Tailwind CSS** styling
 - **Chart.js** grafikler
 
 ## 🏃‍♂️ Hızlı Başlangıç
 
+Gereksinimler: Java 21, Node.js/npm ve PostgreSQL. Komutları klonladığın deponun kökünden çalıştır. Unix sistemlerde Maven wrapper karşılığı `./mvnw` şeklindedir.
+
 ### Backend
 1. PostgreSQL veritabanı oluştur: `VeysHub`
-2. `application.properties.example`'ı kopyala → `application.properties`
-3. Veritabanı şifreni `application.properties`'e yaz
+2. `backend/src/main/resources/application.properties.example` dosyasını aynı dizinde `application.properties` adıyla kopyala
+3. Yerel PostgreSQL bağlantı bilgilerini bu dosyaya yaz; gerçek erişim bilgilerini depoya gönderme
 4. Çalıştır:
-```bash
+```powershell
 cd backend
-./mvnw.cmd spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 Backend: http://localhost:8080
 
@@ -87,7 +90,7 @@ VeysHub/
 - Tüm finansal hesaplamalar Türk Lirası (₺) cinsinden
 - Proje teklif dosyaları PDF formatında saklanır
 - Kanban panosu şirket bazlı, iç kısımdaki layout Şirket > Proje bazı çalışır
-- Dashboard verileri gerçek zamanlı güncellenir
+- Dashboard, API üzerinden alınan verileri gösterir; WebSocket tabanlı canlı yayın iddiası yoktur.
 
 ---
 
@@ -109,3 +112,4 @@ VeysHub/
 ---
 
 **VeysHub** - Freelancer işlerinizi profesyonelce yönetin! 🎯
+
